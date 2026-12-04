@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+report.json
+report.md
+cases/**/report.json
+cases/**/report.md
+.DS_Store
+.installers/
+apply_report.json
+cases/**/apply_report.json
+*.mp4.tmp

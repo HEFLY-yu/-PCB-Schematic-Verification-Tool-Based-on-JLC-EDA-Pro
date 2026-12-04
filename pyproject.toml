@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "schemaguard"
+version = "0.1.0"
+description = "原理图网表校验与自动纠错助手（嘉立创EDA工具生态热身赛）"
+requires-python = ">=3.11"
+authors = [{ name = "SchemaGuard contributors" }]
+license = { text = "MIT" }
+
+[project.scripts]
+schemaguard = "schemaguard.cli:main"
+
+[tool.setuptools]
+packages = ["schemaguard"]

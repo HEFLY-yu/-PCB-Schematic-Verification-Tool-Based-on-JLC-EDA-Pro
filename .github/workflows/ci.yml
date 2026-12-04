@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  static-tests:
+    name: Static tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Generate fixture projects
+        run: python cases/generate_cases.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke check all three cases
+        run: |
+          python -m schemaguard check cases/tc1-dangling-pin/case.eprj3 --no-cli || test $? -eq 1
+          python -m schemaguard check cases/tc2-power-short/case.eprj3 --no-cli || test $? -eq 1
+          python -m schemaguard check cases/tc3-bom-and-label/case.eprj3 --no-cli || test $? -eq 1
+
+      - name: Verify fixed cases are clean
+        run: |
+          python -m schemaguard check cases/tc1-dangling-pin/case-fixed.eprj3 --no-cli
+          python -m schemaguard check cases/tc2-power-short/case-fixed.eprj3 --no-cli
+          python -m schemaguard check cases/tc3-bom-and-label/case-fixed.eprj3 --no-cli
+
+  l3-integration:
+    name: L3 integration (manual)
+    runs-on: windows-latest
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name:说明
+        run: echo "L3 需要本机安装嘉立创EDA专业版客户端与 lceda-pro；默认 CI 不运行，请本地执行 tools/l3_smoke.py。"
